@@ -123,6 +123,7 @@ _TEXT_GENERATION_MODELS = {
     "GptOssForCausalLM": ("gpt_oss", "GptOssForCausalLM"),
     "GPT2LMHeadModel": ("gpt2", "GPT2LMHeadModel"),
     "DUO": ("duo", "DuoForDiffusion"),
+    "DuoFused": ("duo_fused", "DuoFusedForDiffusion"),
     "GPTJForCausalLM": ("gpt_j", "GPTJForCausalLM"),
     "GPTNeoXForCausalLM": ("gpt_neox", "GPTNeoXForCausalLM"),
     "GraniteForCausalLM": ("granite", "GraniteForCausalLM"),

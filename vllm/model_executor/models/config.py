@@ -1035,6 +1035,21 @@ class DuoForDiffusionConfig(VerifyAndUpdateConfig):
             vllm_config.attention_config.backend = AttentionBackendEnum.TRITON_ATTN
 
 
+class DuoFusedForDiffusionConfig(DuoForDiffusionConfig):
+    @classmethod
+    def verify_and_update_config(cls, vllm_config: "VllmConfig") -> None:
+        """models/duo_fused.py: as Duo, plus FULL CUDA graphs on uniform decode batches (one canvas per request);
+        its forward is plain PyTorch + Triton, so no torch.compile."""
+        from vllm.config.compilation import CompilationMode, CUDAGraphMode
+
+        super().verify_and_update_config(vllm_config)
+        compilation_config = vllm_config.compilation_config
+        if compilation_config.mode is None:
+            compilation_config.mode = CompilationMode.NONE
+        if compilation_config.cudagraph_mode is None:
+            compilation_config.cudagraph_mode = CUDAGraphMode.FULL_DECODE_ONLY
+
+
 MODELS_CONFIG_MAP: dict[str, type[VerifyAndUpdateConfig]] = {
     "ColBERTJinaRobertaModel": JinaRobertaModelConfig,
     "ColQwen3_5": ColQwen3_5Config,
@@ -1044,6 +1059,7 @@ MODELS_CONFIG_MAP: dict[str, type[VerifyAndUpdateConfig]] = {
     "DeepseekV32ForCausalLM": DeepseekV32ForCausalLM,
     "DiffusionGemmaForBlockDiffusion": DiffusionGemmaModelForBlockDiffusionConfig,  # noqa: E501
     "DUO": DuoForDiffusionConfig,
+    "DuoFused": DuoFusedForDiffusionConfig,
     "Ernie4_5_VLMoeForConditionalGeneration": Ernie4_5_VLMoeForConditionalGenerationConfig,  # noqa: E501
     "FalconMambaForCausalLM": MambaModelConfig,
     "Gemma3TextModel": Gemma3TextModelConfig,
